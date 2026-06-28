@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stock — RealAwesomeCoffee</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Italiana&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --espresso:#4A1F35;
+    --espresso-soft:#5E2A44;
+    --cream:#FFFFFF;
+    --cream-deep:#FBEAF1;
+    --copper:#D6789A;
+    --copper-deep:#A8456B;
+    --sage:#C98AA3;
+    --alert:#D6336C;
+    --text-soft:#A87E91;
+    --line:#F0D6E2;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--espresso);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{max-width:880px;margin:0 auto;padding:32px 22px 90px;}
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:24px;
+    border-bottom:2px solid var(--espresso);
+    padding-bottom:16px;
+  }
+  header h1{
+    font-family:'Italiana',serif;
+    font-weight:400;
+    font-size:38px;
+    margin:0;
+    letter-spacing:1px;
+  }
+  header .sub{
+    font-size:12px;
+    color:var(--text-soft);
+    margin-top:4px;
+    font-family:'Inter',sans-serif;letter-spacing:0.03em;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+  }
+
+  .summary{display:flex;gap:18px;font-family:'Inter',sans-serif;letter-spacing:0.03em;font-size:12px;text-align:right;}
+  .summary .num{font-size:22px;display:block;font-weight:700;}
+  .summary .ok .num{color:var(--sage);}
+  .summary .low .num{color:var(--alert);}
+
+  .toolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  #search{flex:1;min-width:160px;}
+
+  input[type="text"], input[type="number"], select{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:9px 12px;
+    border:1.5px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    color:var(--espresso);
+    width:100%;
+  }
+  label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--text-soft);
+    display:block;
+    margin-bottom:5px;
+    font-family:'Inter',sans-serif;letter-spacing:0.03em;
+  }
+
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    border-radius:7px;
+    padding:10px 16px;
+    cursor:pointer;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--espresso);color:var(--cream);}
+  .btn-primary:hover{background:var(--espresso-soft);}
+  .btn-ghost{background:transparent;color:var(--text-soft);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--copper);color:var(--copper-deep);}
+
+  .add-form, .waste-form{
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px;
+    display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end;
+  }
+
+  .group{margin-bottom:22px;}
+  .group-title{
+    font-family:'Playfair Display',serif;font-weight:600;font-size:18px;color:var(--copper-deep);
+    margin:0 0 10px 2px;display:flex;align-items:center;gap:8px;
+  }
+  .group-title .count{font-family:'Inter',sans-serif;letter-spacing:0.03em;font-size:12px;color:var(--text-soft);font-weight:400;}
+
+  .item{
+    background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;
+    display:grid;grid-template-columns:1fr 140px 110px auto;align-items:center;gap:14px;
+    box-shadow:0 1px 3px rgba(168,69,107,0.06);
+  }
+  .item.low{border-color:var(--alert);background:#FCE9F0;}
+  .item-name{font-weight:600;font-size:15px;}
+  .item-meta{font-size:12px;color:var(--text-soft);font-family:'Inter',sans-serif;letter-spacing:0.03em;margin-top:2px;}
+
+  .gauge-wrap{display:flex;flex-direction:column;gap:5px;}
+  .gauge{height:10px;width:100%;background:var(--cream-deep);border-radius:6px;overflow:hidden;}
+  .gauge-fill{height:100%;border-radius:6px;transition:width .3s ease;}
+  .gauge-label{font-family:'Inter',sans-serif;letter-spacing:0.03em;font-size:11px;color:var(--text-soft);display:flex;justify-content:space-between;}
+
+  .qty-controls{display:flex;align-items:center;gap:6px;justify-content:center;}
+  .qty-btn{
+    width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);
+    background:#fff;font-size:15px;font-weight:700;cursor:pointer;color:var(--espresso);
+    line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .qty-btn:hover{border-color:var(--copper);color:var(--copper-deep);}
+  .qty-val{font-family:'Inter',sans-serif;letter-spacing:0.03em;font-weight:700;font-size:14px;min-width:48px;text-align:center;}
+
+  .item-actions{display:flex;gap:6px;}
+  .icon-btn{background:none;border:none;cursor:pointer;color:var(--text-soft);font-size:13px;padding:4px 6px;border-radius:5px;}
+  .icon-btn:hover{color:var(--alert);background:var(--cream-deep);}
+
+  .low-tag{
+    font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--alert);
+    background:#F8D7E3;padding:2px 7px;border-radius:5px;margin-left:8px;font-family:'Inter',sans-serif;letter-spacing:0.03em;
+  }
+
+  .log-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--cream-deep);font-size:13px;}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--text-soft);font-family:'Playfair Display',serif;font-size:18px;}
+  .note{font-size:12px;color:var(--text-soft);margin:-4px 0 18px;font-family:'Inter',sans-serif;letter-spacing:0.03em;}
+
+  @media (max-width:640px){
+    .add-form, .waste-form{grid-template-columns:1fr 1fr;}
+    .item{grid-template-columns:1fr;text-align:left;}
+    .qty-controls{justify-content:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+
+<script>
+const STOCK_CATEGORIES = ["Coffee & Beans","Dairy & Milk Alts","Syrups & Sauces","Food & Pastries","Cups & Supplies","Other"];
+const UNITS = ["g","kg","ml","l","units","boxes"];
+const WASTE_REASONS = ["Spoiled","Broken / dropped","Expired","Spilled","Other"];
+
+const K_INIT = "app-initialized";
+const K_INV = "inventory-items";
+const WASTE_PREFIX = "waste:";
+
+const SEED_INV = [
+  {id:"i1",name:"Espresso Beans",category:"Coffee & Beans",qty:8,unit:"units",par:5},
+  {id:"i2",name:"Decaf Beans",category:"Coffee & Beans",qty:1.5,unit:"units",par:2},
+  {id:"i3",name:"Whole Milk",category:"Dairy & Milk Alts",qty:12,unit:"units",par:8},
+  {id:"i4",name:"Oat Milk",category:"Dairy & Milk Alts",qty:3,unit:"units",par:6},
+  {id:"i5",name:"Chocolate Sauce",category:"Syrups & Sauces",qty:2,unit:"units",par:2},
+  {id:"i6",name:"Takeaway Cups",category:"Cups & Supplies",qty:140,unit:"units",par:200},
+  {id:"i7",name:"Croissants (raw)",category:"Food & Pastries",qty:18,unit:"units",par:24},
+  {id:"i8",name:"Bacon Rashers",category:"Food & Pastries",qty:20,unit:"units",par:16},
+];
+
+let state = {
+  loaded:false,
+  inventory:[],
+  wastage:[],
+  invSearch:"", invFilter:"All", showAddItem:false, showWasteForm:false,
+};
+let globalPoll = null;
+
+/* ---------------- storage helpers ---------------- */
+async function tryLoad(key, fallback){
+  try{
+    const r = await window.storage.get(key, true);
+    return r ? JSON.parse(r.value) : fallback;
+  }catch(e){
+    console.error("load failed for", key, e);
+    return fallback;
+  }
+}
+
+async function loadAll(){
+  let isInitialized = true;
+  try{ await window.storage.get(K_INIT, true); }
+  catch(e){ isInitialized = false; }
+
+  if(!isInitialized){
+    state.inventory = SEED_INV;
+    await saveInventory();
+    try{ await window.storage.set(K_INIT, "true", true); }catch(e){}
+  } else {
+    state.inventory = await tryLoad(K_INV, state.inventory.length?state.inventory:SEED_INV);
+  }
+
+  await loadWastage();
+  state.loaded = true;
+  render();
+  startGlobalSync();
+}
+
+function startGlobalSync(){
+  if(globalPoll) return;
+  globalPoll = setInterval(async ()=>{
+    const editing = state.showAddItem || state.showWasteForm;
+    if(editing) return; // don't clobber a form someone's mid-typing in
+    state.inventory = await tryLoad(K_INV, state.inventory);
+    await loadWastage();
+    render();
+  }, 4000);
+}
+
+async function loadWastage(){
+  try{
+    const list = await window.storage.list(WASTE_PREFIX, true);
+    if(!list || !list.keys || list.keys.length===0){ state.wastage = []; return; }
+    const results = await Promise.all(list.keys.map(k => window.storage.get(k, true).catch(()=>null)));
+    state.wastage = results.filter(Boolean).map(r => JSON.parse(r.value)).sort((a,b)=>b.createdAt-a.createdAt);
+  }catch(e){ state.wastage = []; }
+}
+
+async function saveInventory(){ try{ await window.storage.set(K_INV, JSON.stringify(state.inventory), true); }catch(e){} }
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+const UNIT_FACTOR = {g:1, kg:1000, ml:1, l:1000, units:1, boxes:1};
+function convert(amount, fromUnit, toUnit){
+  if(fromUnit===toUnit) return amount;
+  return amount * (UNIT_FACTOR[fromUnit]/UNIT_FACTOR[toUnit]);
+}
+
+/* ---------------- actions ---------------- */
+function addInvItem(item){
+  state.inventory.push({id:uid(), ...item});
+  saveInventory();
+  state.showAddItem = false;
+  render();
+}
+function updateInvQty(id, delta){
+  const it = state.inventory.find(i=>i.id===id);
+  if(!it) return;
+  let step = delta;
+  if(it.unit==="g"||it.unit==="ml") step = delta*100;
+  it.qty = Math.max(0, +(it.qty + step).toFixed(2));
+  saveInventory();
+  render();
+}
+function deleteInvItem(id){
+  state.inventory = state.inventory.filter(i=>i.id!==id);
+  saveInventory();
+  render();
+}
+function fillColor(ratio){
+  if(ratio < 0.5) return "var(--alert)";
+  if(ratio < 1) return "var(--copper)";
+  return "var(--sage)";
+}
+
+async function logWastage(ingredientId, amount, unit, reason, note){
+  const ing = state.inventory.find(i=>i.id===ingredientId);
+  if(!ing) return;
+  const deduct = convert(amount, unit, ing.unit);
+  ing.qty = Math.max(0, +(ing.qty - deduct).toFixed(3));
+  await saveInventory();
+
+  const entry = {
+    id: uid(), ingredientId, ingredientName: ing.name,
+    amount, unit, reason, note: note||"", createdAt: Date.now(),
+  };
+  try{ await window.storage.set(WASTE_PREFIX+entry.id, JSON.stringify(entry), true); }catch(e){}
+  state.showWasteForm = false;
+  await loadWastage();
+  render();
+}
+
+async function deleteWastageEntry(id){
+  try{ await window.storage.delete(WASTE_PREFIX+id, true); }catch(e){}
+  await loadWastage();
+  render();
+}
+
+/* ---------------- render ---------------- */
+function renderAddItemForm(){
+  if(!state.showAddItem) return "";
+  return `
+  <form class="add-form" id="addInvForm">
+    <div><label>Item name</label><input type="text" name="name" required placeholder="e.g. Oat Milk"></div>
+    <div><label>Category</label><select name="category">${STOCK_CATEGORIES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div><label>Quantity</label><input type="number" name="qty" step="0.1" required value="0"></div>
+    <div><label>Unit</label><select name="unit">${UNITS.map(u=>`<option>${u}</option>`).join("")}</select></div>
+    <div><label>Par level</label><input type="number" name="par" step="0.1" required value="1"></div>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>`;
+}
+
+function renderWasteForm(){
+  if(!state.showWasteForm) return "";
+  return `
+  <form class="waste-form" id="wasteForm">
+    <div><label>Ingredient</label>
+      <select name="ingredientId">${state.inventory.map(i=>`<option value="${i.id}" data-unit="${i.unit}">${i.name}</option>`).join("")}</select>
+    </div>
+    <div><label>Amount</label><input type="number" name="amount" step="0.1" required value="1"></div>
+    <div><label>Unit</label><select name="unit">${UNITS.map(u=>`<option>${u}</option>`).join("")}</select></div>
+    <div><label>Reason</label><select name="reason">${WASTE_REASONS.map(r=>`<option>${r}</option>`).join("")}</select></div>
+    <button type="submit" class="btn btn-primary">Log wastage</button>
+  </form>`;
+}
+
+function renderWasteLog(){
+  if(state.wastage.length===0) return `<div class="note">No wastage logged yet.</div>`;
+
+  const totals = {};
+  state.wastage.forEach(w=>{
+    const ing = state.inventory.find(i=>i.id===w.ingredientId);
+    const unit = ing ? ing.unit : w.unit;
+    const amt = convert(w.amount, w.unit, unit);
+    totals[w.ingredientName] = totals[w.ingredientName] || {amt:0, unit};
+    totals[w.ingredientName].amt += amt;
+  });
+  const summaryHtml = Object.entries(totals).map(([name,t])=>
+    `<span style="margin-right:14px"><strong>${name}</strong>: ${+t.amt.toFixed(2)}${t.unit}</span>`
+  ).join("");
+
+  const logHtml = state.wastage.slice(0,25).map(w=>`
+    <div class="log-row">
+      <div>
+        <strong>${w.ingredientName}</strong> — ${w.amount}${w.unit}
+        <span style="color:var(--text-soft);font-size:12px"> · ${w.reason}${w.note?' · '+w.note:''} · ${new Date(w.createdAt).toLocaleDateString([], {day:'2-digit',month:'short'})}</span>
+      </div>
+      <button class="icon-btn" data-waste-delete="${w.id}">Remove</button>
+    </div>
+  `).join("");
+
+  return `<div class="note" style="margin-bottom:10px">${summaryHtml}</div>${logHtml}`;
+}
+
+function renderInvItem(it){
+  const ratio = it.par > 0 ? it.qty / it.par : 1;
+  const isLow = it.qty < it.par;
+  const pct = Math.min(100, Math.round(ratio*100));
+  return `
+  <div class="item ${isLow?'low':''}">
+    <div>
+      <div class="item-name">${it.name}${isLow?'<span class="low-tag">Low stock</span>':''}</div>
+      <div class="item-meta">${it.category}</div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge"><div class="gauge-fill" style="width:${pct}%;background:${fillColor(ratio)}"></div></div>
+      <div class="gauge-label"><span>par ${it.par}${it.unit}</span><span>${pct}%</span></div>
+    </div>
+    <div class="qty-controls">
+      <button class="qty-btn" data-inv-dec="${it.id}">−</button>
+      <span class="qty-val">${it.qty}${it.unit}</span>
+      <button class="qty-btn" data-inv-inc="${it.id}">+</button>
+    </div>
+    <div class="item-actions"><button class="icon-btn" data-inv-delete="${it.id}">Remove</button></div>
+  </div>`;
+}
+
+function render(){
+  const root = document.getElementById("root");
+  if(!state.loaded){ root.innerHTML = `<div class="empty">Loading stock…</div>`; return; }
+
+  const lowCount = state.inventory.filter(i=>i.qty < i.par).length;
+  const okCount = state.inventory.length - lowCount;
+
+  let visible = state.inventory.filter(i =>
+    i.name.toLowerCase().includes(state.invSearch.toLowerCase()) &&
+    (state.invFilter === "All" || i.category === state.invFilter)
+  );
+
+  let groupsHtml = "";
+  if(visible.length === 0){
+    groupsHtml = `<div class="empty">No stock here yet.</div>`;
+  } else {
+    const cats = [...new Set(visible.map(i=>i.category))];
+    cats.forEach(cat=>{
+      const items = visible.filter(i=>i.category===cat);
+      groupsHtml += `<div class="group"><div class="group-title">${cat} <span class="count">${items.length}</span></div>${items.map(renderInvItem).join("")}</div>`;
+    });
+  }
+
+  root.innerHTML = `
+    <header>
+      <div>
+        <h1>Stock</h1>
+        <div class="sub">RealAwesomeCoffee · Inventory</div>
+      </div>
+      <div class="summary">
+        <div class="ok"><span class="num">${okCount}</span>well stocked</div>
+        <div class="low"><span class="num">${lowCount}</span>low</div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input type="text" id="invSearch" placeholder="Search items…" value="${state.invSearch}">
+      <select id="invFilter">
+        <option ${state.invFilter==="All"?"selected":""}>All</option>
+        ${STOCK_CATEGORIES.map(c=>`<option ${state.invFilter===c?"selected":""}>${c}</option>`).join("")}
+      </select>
+      <button class="btn ${state.showWasteForm?'btn-ghost':'btn-primary'}" id="toggleWaste">${state.showWasteForm?'Cancel':'Log wastage'}</button>
+      <button class="btn ${state.showAddItem?'btn-ghost':'btn-primary'}" id="toggleAddItem">${state.showAddItem?'Cancel':'+ Add item'}</button>
+    </div>
+
+    ${renderWasteForm()}
+    ${renderAddItemForm()}
+    ${groupsHtml}
+
+    <div class="group">
+      <div class="group-title">Wastage log</div>
+      ${renderWasteLog()}
+    </div>
+  `;
+
+  wireEvents();
+}
+
+function wireEvents(){
+  const invSearch = document.getElementById("invSearch");
+  if(invSearch) invSearch.addEventListener("input", e=>{ state.invSearch = e.target.value; render(); document.getElementById("invSearch").focus(); });
+  const invFilter = document.getElementById("invFilter");
+  if(invFilter) invFilter.addEventListener("change", e=>{ state.invFilter = e.target.value; render(); });
+
+  const toggleAdd = document.getElementById("toggleAddItem");
+  if(toggleAdd) toggleAdd.addEventListener("click", ()=>{ state.showAddItem = !state.showAddItem; render(); });
+  const toggleWaste = document.getElementById("toggleWaste");
+  if(toggleWaste) toggleWaste.addEventListener("click", ()=>{ state.showWasteForm = !state.showWasteForm; render(); });
+
+  const addInvForm = document.getElementById("addInvForm");
+  if(addInvForm) addInvForm.addEventListener("submit", e=>{
+    e.preventDefault();
+    const fd = new FormData(addInvForm);
+    addInvItem({ name: fd.get("name").trim(), category: fd.get("category"), qty: parseFloat(fd.get("qty"))||0, unit: fd.get("unit"), par: parseFloat(fd.get("par"))||0 });
+  });
+
+  const wasteForm = document.getElementById("wasteForm");
+  if(wasteForm){
+    const ingSelect = wasteForm.querySelector('[name="ingredientId"]');
+    const unitSelect = wasteForm.querySelector('[name="unit"]');
+    const syncUnit = ()=>{
+      const opt = ingSelect.options[ingSelect.selectedIndex];
+      if(opt) unitSelect.value = opt.dataset.unit;
+    };
+    ingSelect.addEventListener("change", syncUnit);
+    syncUnit();
+    wasteForm.addEventListener("submit", e=>{
+      e.preventDefault();
+      const fd = new FormData(wasteForm);
+      logWastage(fd.get("ingredientId"), parseFloat(fd.get("amount"))||0, fd.get("unit"), fd.get("reason"), "");
+    });
+  }
+
+  document.querySelectorAll("[data-inv-inc]").forEach(b=> b.addEventListener("click", ()=> updateInvQty(b.dataset.invInc,1)));
+  document.querySelectorAll("[data-inv-dec]").forEach(b=> b.addEventListener("click", ()=> updateInvQty(b.dataset.invDec,-1)));
+  document.querySelectorAll("[data-inv-delete]").forEach(b=> b.addEventListener("click", ()=> deleteInvItem(b.dataset.invDelete)));
+  document.querySelectorAll("[data-waste-delete]").forEach(b=> b.addEventListener("click", ()=> deleteWastageEntry(b.dataset.wasteDelete)));
+}
+
+loadAll();
+</script>
+</body>
+</html>
